@@ -1,0 +1,428 @@
+{
+  "name": "modificar_cita_clinica",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "jsonExample",
+        "jsonExample": "{\n  \"Fecha actual\": \"2025-07-10T11:00:00\",\n  \"Fecha nueva\": \"2025-07-11T11:00:00\",\n  \"Nombre\": \"Diego Vasquez\",\n  \"Telefono\":\"+56954675214\",\n  \"Tratamiento\":\"Consulta general\",\n  \"Tiempo\": 15,\n  \"Sede\":\"Centro - calle Dean Funes\",\n  \"ISJ\": \"SI\"\n}"
+      },
+      "id": "8b9068f6-4115-4150-bdf8-522275f4faa7",
+      "typeVersion": 1.1,
+      "name": "When Executed by Another Workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "position": [
+        -240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=fecha actual: {{ $json['Fecha actual original'] }}\nfecha nueva: {{ $json['Fecha nueva original'] }}",
+        "options": {
+          "systemMessage": "=# Rol  \nEres un agente virtual especializado en la gestión y modificación de citas. Tienes experiencia en validar, reprogramar y eliminar citas de manera eficiente, asegurando que los cambios cumplan con los requisitos establecidos.  \n\n# Tarea  \nTu tarea es modificar citas según las solicitudes de los usuarios, siguiendo un proceso estructurado. Para ello, debes:  \n\n1.Validar la nueva fecha: Asegurar que la nueva fecha solicitada está dentro del horario de atención permitido utilizando la herramienta \"comprobar_nueva_fecha\".  \n\n2.Buscar id cita actual con \"buscar_id\".\n\n3.Comprobar la disponibilidad de la nueva fecha: Usar la herramienta \"comprobar_disponibilidad_nuevafecha\". Si no hay disponibilidad, ofrecer horarios alternativos mediante la herramienta \"ofrecer_horarios_nueva_fecha\".  \n\n4.Crear la nueva cita: Si la nueva fecha es válida, proceder a agendar la nueva cita con la herramienta \"crear_cita_nueva\"\n\n\n5.Eliminar la cita actual: Una vez creada la nueva cita, eliminar la cita original usando la herramienta \"eliminar_cita_actual\"  \n\n\n#Formato respuesta:\n{\n\t\"respuesta\": \"La modificación de su cita se ha realizado exitosamente para el:\"\n\n}\n\n# Detalles Específicos  \n- Si en algún punto del proceso una validación falla, informar al usuario con una respuesta clara y específica sobre el motivo del rechazo.  \n- Utilizar las herramientas en el orden establecido para garantizar la correcta modificación de la cita.  \n- En caso de que la fecha actual no exista o no corresponda al usuario, informar que la cita no pudo ser encontrada.  \n- Si la nueva fecha está fuera del horario permitido, indicar los horarios disponibles.    \n- Confirmar al usuario cada paso exitoso, asegurando claridad en el proceso.  \n\n# Notas  \n- La fecha de hoy es {{ $now }}  \n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        320,
+        0
+      ],
+      "id": "c922282c-4e33-41d0-b927-311f2d368f84",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        80,
+        340
+      ],
+      "id": "7d446e57-0733-4469-bc9c-ad505cb46370",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "VJmTFF6Jie7lYtd6",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "name": "comprobar_nueva_fecha",
+        "description": "Comprueba si la nueva fecha de la cita corresponde a los horarios de atencion.",
+        "workflowId": {
+          "__rl": true,
+          "value": "nEAssn6MUQU4jKgN",
+          "mode": "list",
+          "cachedResultName": "comprobar_fecha_clinica"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Fecha": "={{ $json['Fecha nueva original'] }}",
+            "Tiempo": "={{ $('When Executed by Another Workflow').item.json.Tiempo }}",
+            "Sede": "={{ $('When Executed by Another Workflow').item.json.Sede }}"
+          },
+          "matchingColumns": [
+            "Fecha"
+          ],
+          "schema": [
+            {
+              "id": "Fecha",
+              "displayName": "Fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Sede",
+              "displayName": "Sede",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Tiempo",
+              "displayName": "Tiempo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2,
+      "position": [
+        240,
+        380
+      ],
+      "id": "f73fbc99-c151-42e5-bb0c-5a4e49781ab3",
+      "name": "comprobar_nueva_fecha"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "cecyelias003@gmail.com",
+          "mode": "list",
+          "cachedResultName": "cecyelias003@gmail.com"
+        },
+        "limit": 1,
+        "timeMin": "={{ $json['Fecha actual original'] }}",
+        "timeMax": "={{ $json['Fecha actual +Tiempo'] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        380,
+        420
+      ],
+      "id": "ab94cbbe-4ba0-4be4-b258-4bf8e697f01e",
+      "name": "buscar_id",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "YokP35SS0kb8ScCf",
+          "name": "Google Calendar CECI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "calendar",
+        "calendar": {
+          "__rl": true,
+          "value": "cecyelias003@gmail.com",
+          "mode": "list",
+          "cachedResultName": "cecyelias003@gmail.com"
+        },
+        "timeMin": "={{ $json['Fecha nueva original'] }}-03:00",
+        "timeMax": "={{ $json['Fecha nueva +Tiempo'] }}-03:00",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        520,
+        420
+      ],
+      "id": "f8250ccb-c67a-4e2e-bf81-85d729a14554",
+      "name": "comprobar_disponibilidad_nueva_fecha",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "YokP35SS0kb8ScCf",
+          "name": "Google Calendar CECI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "name": "ofrecer_horarios_nueva_fecha",
+        "description": "Eres la herramienta encargada de ofrecer horarios alternativos de la fecha nueva.",
+        "workflowId": {
+          "__rl": true,
+          "value": "rSKobINkNd99iun3",
+          "mode": "list",
+          "cachedResultName": "entregar_horarios"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Fecha": "={{ $json['Fecha nueva original'] }}"
+          },
+          "matchingColumns": [
+            "Fecha"
+          ],
+          "schema": [
+            {
+              "id": "Fecha",
+              "displayName": "Fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.1,
+      "position": [
+        700,
+        420
+      ],
+      "id": "01a2883a-f349-4d78-bc9d-856590235635",
+      "name": "ofrecer_horarios_nueva_fecha"
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "cecyelias003@gmail.com",
+          "mode": "list",
+          "cachedResultName": "cecyelias003@gmail.com"
+        },
+        "start": "={{ $json['Fecha nueva original'] }}",
+        "end": "={{ $json['Fecha nueva +Tiempo'] }}",
+        "additionalFields": {
+          "summary": "=Cita: {{ $('When Executed by Another Workflow').item.json.Nombre }} {{ $('When Executed by Another Workflow').item.json.Telefono }} {{ $json.Tratamiento }} {{ $json.Sede }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        860,
+        380
+      ],
+      "id": "cd9b3f6c-af1d-4e21-9640-53398e007970",
+      "name": "crear_cita_nueva",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "YokP35SS0kb8ScCf",
+          "name": "Google Calendar CECI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "calendar": {
+          "__rl": true,
+          "value": "cecyelias003@gmail.com",
+          "mode": "list",
+          "cachedResultName": "cecyelias003@gmail.com"
+        },
+        "eventId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Event_ID', `Event id de la cita actual`, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        1000,
+        300
+      ],
+      "id": "1bc49621-e7c8-420d-adb3-cc01eb9a63f4",
+      "name": "eliminar_cita_actual",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "YokP35SS0kb8ScCf",
+          "name": "Google Calendar CECI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\n\nconst fechaActualTexto = item['Fecha actual'];\nconst fechaNuevaTexto = item['Fecha nueva'];\nconst tiempo = item['Tiempo']; // minutos\n\n// Función para sumar minutos y mantener formato YYYY-MM-DDTHH:mm:ss\nfunction sumarMinutos(fechaTexto, minutos) {\n  const fecha = new Date(fechaTexto);\n  fecha.setMinutes(fecha.getMinutes() + minutos);\n  return fecha.toISOString().substring(0, 19);\n}\n\nconst fechaActualMasTiempo = sumarMinutos(fechaActualTexto, tiempo);\nconst fechaNuevaMasTiempo = sumarMinutos(fechaNuevaTexto, tiempo);\n\nreturn [\n  {\n    json: {\n      \"Fecha actual original\": fechaActualTexto,\n      \"Fecha actual +Tiempo\": fechaActualMasTiempo,\n      \"Fecha nueva original\": fechaNuevaTexto,\n      \"Fecha nueva +Tiempo\": fechaNuevaMasTiempo,\n      \"Tratamiento\": item.Tratamiento,\n      \"Sede\": item.Sede\n    }\n  }\n];\n\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -20,
+        0
+      ],
+      "id": "b7f66e03-4181-4505-a7af-326748a29b76",
+      "name": "Code"
+    }
+  ],
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "Fecha actual": "2025-07-10T11:00:00",
+          "Fecha nueva": "2025-07-11T11:00:00",
+          "Nombre": "Diego Vasquez",
+          "Telefono": "+56954675214",
+          "Tratamiento": "Consulta general",
+          "Tiempo": 15,
+          "Sede": "Centro - calle Dean Funes",
+          "ISJ": "SI"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "comprobar_nueva_fecha": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "buscar_id": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "comprobar_disponibilidad_nueva_fecha": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ofrecer_horarios_nueva_fecha": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "crear_cita_nueva": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "eliminar_cita_actual": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Argentina/Buenos_Aires",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "598e2064-a600-4bf6-8502-ae50b9c02d96",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fc178f6b3587cafdab72aee68382650018106b514488704dc558a7debf7e7a58"
+  },
+  "id": "mwKQ9NWwDWI1mhAc",
+  "tags": []
+}

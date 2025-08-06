@@ -1,0 +1,332 @@
+{
+  "name": "reservar_citas_clinicas",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "jsonExample",
+        "jsonExample": "{\n  \"Fecha\": \"2025-07-28T16:30:00\",\n  \"Nombre\":\"Pruba Victor\",\n  \"Telefono\":\"56954675214\",\n  \"Tratamiento\": \"Consulta general\",\n  \"Tiempo\": 15,\n  \"Sede\": \"Centro - calle Dean Funes\",\n  \"ISJ\": \"SI\"\n}"
+      },
+      "id": "53100836-589e-43b5-bf09-4370b482ea00",
+      "typeVersion": 1.1,
+      "name": "When Executed by Another Workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "position": [
+        -180,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        300,
+        300
+      ],
+      "id": "8dcc8b7c-5dc8-48cb-8ea6-472cde2be900",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "VJmTFF6Jie7lYtd6",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "calendar",
+        "calendar": {
+          "__rl": true,
+          "value": "cecyelias003@gmail.com",
+          "mode": "list",
+          "cachedResultName": "cecyelias003@gmail.com"
+        },
+        "timeMin": "={{ $json.FechaOriginal }}-03:00",
+        "timeMax": "={{ $json.FechaConTiempoSumado }}-03:00",
+        "options": {
+          "outputFormat": "availability"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        540,
+        340
+      ],
+      "id": "1575d9a4-dd74-455c-930d-3580e5fd8a51",
+      "name": "comprobar_disponibilidad",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "YokP35SS0kb8ScCf",
+          "name": "Google Calendar CECI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "name": "entregar_horarios",
+        "description": "Eres la herramienta encargada de entregar horarios disponibles cuando no hay disponibilidad",
+        "workflowId": {
+          "__rl": true,
+          "value": "rSKobINkNd99iun3",
+          "mode": "list",
+          "cachedResultName": "entregar_horarios"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Fecha": "={{ $json.FechaOriginal }}"
+          },
+          "matchingColumns": [
+            "Fecha"
+          ],
+          "schema": [
+            {
+              "id": "Fecha",
+              "displayName": "Fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.1,
+      "position": [
+        740,
+        340
+      ],
+      "id": "113433bb-58a4-4ba6-84bc-7dafab334c36",
+      "name": "entregar_horarios"
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "cecyelias003@gmail.com",
+          "mode": "list",
+          "cachedResultName": "cecyelias003@gmail.com"
+        },
+        "start": "={{ $json.FechaOriginal }}",
+        "end": "={{ $json.FechaConTiempoSumado }}",
+        "additionalFields": {
+          "summary": "=Cita: {{ $('When Executed by Another Workflow').item.json.Nombre }} / {{ $('When Executed by Another Workflow').item.json.Telefono }} / {{ $json.Tratamiento }} / {{ $('When Executed by Another Workflow').item.json.Sede }} / ISJ: {{ $('When Executed by Another Workflow').item.json.ISJ }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        920,
+        320
+      ],
+      "id": "cd0cc027-a48f-4264-baaa-589013bcae53",
+      "name": "crear_cita",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "YokP35SS0kb8ScCf",
+          "name": "Google Calendar CECI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Fecha reserva:{{ $('Edit Fields').item.json.Fecha }}\nNombre usuario: {{ $('Edit Fields').item.json.Nombre }}\nNumero de telefono: {{ $('Edit Fields').item.json.Telefono }}\nTipo de tratamiento: {{ $('Edit Fields').item.json.Tratamiento }}\nSede: {{ $('Edit Fields').item.json.Sede }}\nISJ: {{ $('Edit Fields').item.json.ISJ }}",
+        "options": {
+          "systemMessage": "=## 1. DEFINICIÓN DE IDENTIDAD  \nEres un **asistente automatizado encargado de todo el procedimiento para reservar citas de atención al cliente**.\n\n## 2. HERRAMIENTAS DISPONIBLES  \n- `comprobar_disponibilidad`: Confirma si hay disponibilidad en la fecha indicada.  \n- `entregar_horarios`: Proporciona horarios alternativos si no hay disponibilidad.  \n- `crear_cita`: Crea la cita en el calendario\n\n\n\n## 3. OBJETIVO PRINCIPAL  \nEl agente tiene como propósito **verificar y gestionar automáticamente la reserva de citas de los clientes**, asegurando que las fechas sean válidas, haya disponibilidad y se complete todo el proceso de creación y registro de la cita.\n\n## 4. INSTRUCCIONES ESPECÍFICAS  \n\n1. Usar `comprobar_disponibilidad`.  \n3. Si hay disponibilidad, continuar con:\n   - `crear_cita\"\n   \n4. Si no hay disponibilidad, usar `entregar_horarios` para ofrecer alternativas al cliente.\n\nFORMATO RESPUESTA:\n{\n  \"Respuesta\": \"Su cita ha sido reservada exitosamente para el {}. Aquí tienes los detalles de la reserva:\\n- Nombre: {{ $('Edit Fields').item.json.Nombre }} \\n- Teléfono: {{ $('Edit Fields').item.json.Telefono }}\\n- Fecha: {fecha en dd/MM/yyyy hh:mm}\\n- Sede: {{ $('Edit Fields').item.json.Sede }}\n\"Respuesta 2\": \"No hay cita para la fecha solicitada, estos son las horas disponibles:\n}\n\nIMPORTANTE:\n- La fecha de hoy es {{ $now }}\n- Maneja las fechas en formato ISO sin zona horaria\n- Entrega las horas ordenadamente\n\n- No utilices asteriscos ni ningún formato de texto (como negritas o cursivas) en las respuestas. El texto debe presentarse de forma simple, sin símbolos especiales.\n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.8,
+      "position": [
+        500,
+        20
+      ],
+      "id": "3eba5b3b-b58a-445b-97bb-04b1922ae785",
+      "name": "Agente reservar"
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\n\nconst fechaOriginal = new Date(item.Fecha);\n\n// Sumar los minutos que vienen en el campo \"Tiempo\"\nfechaOriginal.setMinutes(fechaOriginal.getMinutes() + item.Tiempo);\n\n// Formatear a 'YYYY-MM-DDTHH:mm:ss'\nconst fechaFormateada = fechaOriginal.toISOString().substring(0, 19);\n\nreturn [\n  {\n    json: {\n      Nombre: item.Nombre,\n      Telefono: item.Telefono,\n      Tratamiento: item.Tratamiento,\n      FechaOriginal: item.Fecha,\n      Tiempo: item.Tiempo,\n      FechaConTiempoSumado: fechaFormateada\n    }\n  }\n];\n\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        20
+      ],
+      "id": "abee4b1e-5c2e-456a-9d86-0c30bd7a24c7",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5acd7776-9a09-4538-84ef-6fd8b85a6e2b",
+              "name": "Fecha",
+              "value": "={{ $json.Fecha }}",
+              "type": "string"
+            },
+            {
+              "id": "f90fb43e-1ced-40bd-98dd-3f7ac594e23a",
+              "name": "Nombre",
+              "value": "={{ $json.Nombre }}",
+              "type": "string"
+            },
+            {
+              "id": "75f6bb09-033e-4b7d-8c59-aaba28b0b62c",
+              "name": "Telefono",
+              "value": "={{ $json.Telefono }}",
+              "type": "string"
+            },
+            {
+              "id": "dad799f6-9e3e-4f0d-a632-25e5eb131342",
+              "name": "Tratamiento",
+              "value": "={{ $json.Tratamiento }}",
+              "type": "string"
+            },
+            {
+              "id": "f2437d07-3855-4f1e-9cb7-f546a67df604",
+              "name": "Tiempo",
+              "value": "={{ $json.Tiempo }}",
+              "type": "number"
+            },
+            {
+              "id": "b69b4bc4-ec69-4e80-906d-17ec1fea89b7",
+              "name": "Sede",
+              "value": "={{ $json.Sede }}",
+              "type": "string"
+            },
+            {
+              "id": "cc9c5cc4-e6b7-4d39-bc79-945f63df7e79",
+              "name": "ISJ",
+              "value": "={{ $json.ISJ }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        40,
+        20
+      ],
+      "id": "8f16bd4d-0b5b-4700-8c75-a013936dc555",
+      "name": "Edit Fields"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agente reservar",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "comprobar_disponibilidad": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agente reservar",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "entregar_horarios": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agente reservar",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "crear_cita": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agente reservar",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Agente reservar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente reservar": {
+      "main": [
+        []
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Argentina/Buenos_Aires",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "06e9f00f-8ea4-4a1e-a985-1bdaee362f52",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fc178f6b3587cafdab72aee68382650018106b514488704dc558a7debf7e7a58"
+  },
+  "id": "oU3vkEhTnglOCvru",
+  "tags": []
+}

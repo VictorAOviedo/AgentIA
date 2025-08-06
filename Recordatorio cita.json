@@ -1,0 +1,515 @@
+{
+  "name": "Recordatorio cita",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 10
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "7596e051-63af-40fc-aeac-69e1f0ea53d5",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "victor.oviedo.a87@gmail.com",
+          "mode": "list",
+          "cachedResultName": "victor.oviedo.a87@gmail.com"
+        },
+        "timeMin": "={{ $now.plus({days: 1}).startOf('day').toISO() }}",
+        "timeMax": "={{ $now.plus({days: 1}).endOf('day').toISO() }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        220,
+        0
+      ],
+      "id": "370f3ca7-49e1-4b44-be30-42986b1107c8",
+      "name": "Get many events",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "YokP35SS0kb8ScCf",
+          "name": "Google Calendar CECI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const salida = [];\n\nfor (const item of $input.all()) {\n  const resumen = item.json.summary || '';\n\n  // Remover \"Cita:\" y dividir por \"/\"\n  const partes = resumen.replace(/^Cita:\\s*/, '').split('/');\n\n  const nombre = (partes[0] || '').trim();           // \"Diego Vasquez\"\n  const telefono = (partes[1] || '').trim();         // \"55954675214\"\n  const tratamiento = (partes[2] || '').trim();      // \"Consulta general\"\n  const sede = (partes[3] || '').trim();             // \"Centro - calle Sucre\"\n\n  \n  salida.push({\n    json: {\n      ...item.json,\n      nombre_paciente: nombre,\n      telefono_paciente: telefono,\n      tratamiento: tratamiento,\n      sede: sede,\n    }\n  });\n}\n\nreturn salida;\n\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ],
+      "id": "c2b6783f-b047-4de2-80db-01d27396580a",
+      "name": "Extraes datos paciente"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Mantiene solo eventos con hora de inicio entre 09:00 y 20:00\nconst eventosFiltrados = [];\n\nfor (const item of $input.all()) {\n  const fechaHoraInicio = new Date(item.json.start.dateTime);\n  const hora = fechaHoraInicio.getHours();\n\n  if (hora >= 8 && hora < 20) {\n    eventosFiltrados.push(item);\n  }\n}\n\nreturn eventosFiltrados;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "id": "5c5f979c-e276-4890-849d-41feac18d7e2",
+      "name": "Filtro por hora"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fed1c8d0-19a0-454c-ae81-39c136a60e4d",
+              "name": "nombre_paciente",
+              "value": "={{ $json.nombre_paciente }}",
+              "type": "string"
+            },
+            {
+              "id": "235138dc-f382-45f7-a637-57e8c7818331",
+              "name": "telefono_paciente",
+              "value": "={{ $json.telefono_paciente }}",
+              "type": "string"
+            },
+            {
+              "id": "4475e85a-8970-4c0a-842a-29d6c669345e",
+              "name": "tratamiento",
+              "value": "={{ $json.tratamiento }}",
+              "type": "string"
+            },
+            {
+              "id": "84fcdd3b-17da-44f0-a75e-1d19a03c2137",
+              "name": "sede",
+              "value": "={{ $json.sede }}",
+              "type": "string"
+            },
+            {
+              "id": "154c8cac-73a6-4326-ae7c-6259f8bce921",
+              "name": "hora_cita",
+              "value": "={{ $json.start.dateTime.toDateTime().format('HH:mm') }}",
+              "type": "string"
+            },
+            {
+              "id": "0b5582b5-ab84-4b02-8cd4-f9a30257f43b",
+              "name": "fecha",
+              "value": "={{ $json.start.dateTime.toDateTime().format('dd-MMM') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        880,
+        0
+      ],
+      "id": "9bed15f9-d344-4575-8f5e-6c82c1320849",
+      "name": "Limpieza de datos"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://appn8n-evolution-api.gvvcwe.easypanel.host/message/sendText/VictorIA",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "AD716D76ABDA-454B-95E7-ED76330DA0D8"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "number",
+              "value": "=+{{ $json.telefono_paciente }}"
+            },
+            {
+              "name": "text",
+              "value": "=\"Hola {{ $json.nombre_paciente }}, te recordamos tu cita para mañana {{ $json.fecha }} a las {{ $json.hora_cita }} para {{ $json.tratamiento }} en {{ $json.sede }}...\n¿Confirmas asistencia?\nSI CONFIRMO / NO CONFIRMO\"\n"
+            },
+            {
+              "name": "delay",
+              "value": "={{ 2000 }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1120,
+        0
+      ],
+      "id": "ed31d980-04ef-4d0d-9554-5a1a3270c7e1",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "18fe73fb-a93d-4335-9cf4-3d4f71eff453",
+              "name": "telefono",
+              "value": "={{ $json.key.remoteJid }}",
+              "type": "string"
+            },
+            {
+              "id": "1d4edd58-b7d5-4e78-8e7b-1a67fe47b137",
+              "name": "id_evento",
+              "value": "={{ $('Get many events').item.json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "3deb0014-f3d4-4b5e-8b0b-40fb687ee0e6",
+              "name": "estado",
+              "value": "pendiente_confirmacion",
+              "type": "string"
+            },
+            {
+              "id": "a0c9ddd7-8e52-44f5-ad60-c5ddf1e821f4",
+              "name": "fecha_envio",
+              "value": "={{ $('Schedule Trigger').item.json.timestamp }}",
+              "type": "string"
+            },
+            {
+              "id": "330f782b-d395-4d4b-9072-9b3e99be4331",
+              "name": "nombre_paciente",
+              "value": "={{ $('Limpieza de datos').item.json.nombre_paciente }}",
+              "type": "string"
+            },
+            {
+              "id": "b66f9e69-3392-4415-97e4-e3621c23d75a",
+              "name": "telefono_paciente",
+              "value": "={{ $('Limpieza de datos').item.json.telefono_paciente }}",
+              "type": "string"
+            },
+            {
+              "id": "5d0dfea3-9a78-4c14-905d-18f05bf0930d",
+              "name": "tratamiento",
+              "value": "={{ $('Limpieza de datos').item.json.tratamiento }}",
+              "type": "string"
+            },
+            {
+              "id": "b0986b32-3351-4534-9cdf-b9255c63ffca",
+              "name": "sede",
+              "value": "={{ $('Limpieza de datos').item.json.sede }}",
+              "type": "string"
+            },
+            {
+              "id": "1409679d-d3db-420e-89a8-f48a110d364d",
+              "name": "fecha",
+              "value": "={{ $('Limpieza de datos').item.json.fecha }}",
+              "type": "string"
+            },
+            {
+              "id": "2816ff37-4094-46c5-8681-04a609a4c901",
+              "name": "hora_cita",
+              "value": "={{ $('Limpieza de datos').item.json.hora_cita }}",
+              "type": "string"
+            },
+            {
+              "id": "6dd75914-cdb5-4b8c-8789-10632bcebf04",
+              "name": "message.conversation",
+              "value": "={{ $json.message.conversation }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1340,
+        0
+      ],
+      "id": "9337340c-40b1-4f37-9164-d80254ba6f81",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1yKbku9qFAxeMFfPniN3AQTWpQ37jc2lHO6xkyXofimk",
+          "mode": "list",
+          "cachedResultName": "pendiente_confirmacion",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1yKbku9qFAxeMFfPniN3AQTWpQ37jc2lHO6xkyXofimk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1yKbku9qFAxeMFfPniN3AQTWpQ37jc2lHO6xkyXofimk/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "TELEFONO": "={{ $json.telefono }}",
+            "ID DEL EVENTO": "={{ $json.id_evento }}",
+            "ESTADO": "={{ $json.estado }}",
+            "FECHA DE ENVIO": "={{ $json.fecha_envio }}",
+            "NOMBRE PACIENTE": "={{ $json.nombre_paciente }}",
+            "TELEFONO PACIENTE": "={{ $json.telefono_paciente }}",
+            "TRATAMIENTO": "={{ $json.tratamiento }}",
+            "SEDE": "={{ $json.sede }}",
+            "DIA": "={{ $json.fecha }}",
+            "HORA": "={{ $json.hora_cita }}",
+            "MENSAJE IA": "={{ $json.message.conversation }}"
+          },
+          "matchingColumns": [
+            "pendiente"
+          ],
+          "schema": [
+            {
+              "id": "TELEFONO",
+              "displayName": "TELEFONO",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ID DEL EVENTO",
+              "displayName": "ID DEL EVENTO",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ESTADO",
+              "displayName": "ESTADO",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "FECHA DE ENVIO",
+              "displayName": "FECHA DE ENVIO",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "NOMBRE PACIENTE",
+              "displayName": "NOMBRE PACIENTE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "TELEFONO PACIENTE",
+              "displayName": "TELEFONO PACIENTE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "TRATAMIENTO",
+              "displayName": "TRATAMIENTO",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "SEDE",
+              "displayName": "SEDE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "DIA",
+              "displayName": "DIA",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "HORA",
+              "displayName": "HORA",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "MENSAJE IA",
+              "displayName": "MENSAJE IA",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        1540,
+        0
+      ],
+      "id": "08711e81-12f3-4ff3-8e0a-9c72b641c6c9",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "qSXyCe0WeqjVoFOd",
+          "name": "Google Sheets account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get many events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many events": {
+      "main": [
+        [
+          {
+            "node": "Filtro por hora",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtro por hora": {
+      "main": [
+        [
+          {
+            "node": "Extraes datos paciente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extraes datos paciente": {
+      "main": [
+        [
+          {
+            "node": "Limpieza de datos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limpieza de datos": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Argentina/Buenos_Aires",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "55e9ab50-120f-4234-a7f5-ad8332ad40ef",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fc178f6b3587cafdab72aee68382650018106b514488704dc558a7debf7e7a58"
+  },
+  "id": "4y6yAMoBk9inGT8F",
+  "tags": []
+}

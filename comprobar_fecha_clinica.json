@@ -1,0 +1,600 @@
+{
+  "name": "comprobar_fecha_clinica",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "jsonExample",
+        "jsonExample": "{\n  \"Fecha\": \"2025-07-23T15:30:00\",\n  \"Sede\": \"Centro - calle Dean Funes\",\n  \"Tiempo\": 15\n}"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -1040,
+        0
+      ],
+      "id": "09aa08d8-4b5c-4ef2-a110-5ac7de95a327",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6d12b307-21cb-482a-a7a2-9c61a5399282",
+              "name": "Es domingo",
+              "value": "Invalido, el dia cae dia domingo, no atendemos ese dia, porfavor escoja otro",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        620,
+        -120
+      ],
+      "id": "2c8642a4-aef4-4318-9c0c-5c91816161a9",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "35618fe3-477f-430e-91cd-60c46a5c8d9b",
+              "name": "Fecha valida?",
+              "value": "=Estado:{{ $json.horaEstado }}\nJustificacion:{{ $json.horaJustificacion }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1440,
+        420
+      ],
+      "id": "9376f600-d5c0-4044-8dd6-915acae7e17e",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "jsCode": "function convertirAHorasMinutos(horaStr) {\n  const [hh, mm] = horaStr.split(':').map(Number);\n  return hh * 60 + mm;\n}\n\nconst diasPermitidos = [\"miércoles\", \"sábado\"];\n\nfor (const item of $input.all()) {\n  const horaInput = item.json.hora; // Ej: \"11:30\"\n  const diaInput = ( $input.first().json.diaSemana || \"\").toLowerCase(); // Ej: \"lunes\"\n\n  const minutosInput = convertirAHorasMinutos(horaInput);\n\n  // Definir rangos en minutos\n  const inicioAtencion = convertirAHorasMinutos(\"10:00\");\n  const finAtencion = convertirAHorasMinutos(\"18:00\");\n  const inicioAlmuerzo = convertirAHorasMinutos(\"12:00\");\n  const finAlmuerzo = convertirAHorasMinutos(\"14:30\");\n\n  let estado = \"válido\";\n  let justificacion = \"\";\n\n  if (!diasPermitidos.includes(diaInput)) {\n    estado = \"inválido\";\n    justificacion = \"Día no permitido para sede Barrio Talleres Este\";\n  } else if (minutosInput < inicioAtencion || minutosInput >= finAtencion) {\n    estado = \"inválido\";\n    justificacion = \"Hora fuera de horario de atención\";\n  } else if (minutosInput >= inicioAlmuerzo && minutosInput < finAlmuerzo) {\n    estado = \"inválido\";\n    justificacion = \"Horario de almuerzo\";\n  }\n\n  item.json.horaEstado = estado;\n  item.json.horaJustificacion = justificacion;\n}\n\nreturn $input.all();\n\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1220,
+        420
+      ],
+      "id": "b48200aa-cb86-447c-af85-5b02fa750110",
+      "name": "Verificacion hora, cambiar codigo si necesita cambiar horarios"
+    },
+    {
+      "parameters": {
+        "jsCode": "function convertirAHorasMinutos(horaStr) {\n  const [hh, mm] = horaStr.split(':').map(Number);\n  return hh * 60 + mm;\n}\n\nfor (const item of $input.all()) {\n  const horaInput = item.json.hora; // Ej: \"11:30\"\n  const minutosInput = convertirAHorasMinutos(horaInput);\n\n  // Definir rangos en minutos\n  const inicioAtencion = convertirAHorasMinutos(\"10:00\");\n  const finAtencion = convertirAHorasMinutos(\"13:00\");\n  const inicioAlmuerzo = convertirAHorasMinutos(\"14:00\");\n  const finAlmuerzo = convertirAHorasMinutos(\"15:00\");\n\n  let estado = \"válido\";\n  let justificacion = \"\";\n\n  if (minutosInput < inicioAtencion || minutosInput >= finAtencion) {\n    estado = \"inválido\";\n    justificacion = \"Hora fuera de horario de atención\";\n  } else if (minutosInput >= inicioAlmuerzo && minutosInput < finAlmuerzo) {\n    estado = \"inválido\";\n    justificacion = \"Horario de almuerzo\";\n  }\n\n  item.json.horaEstado = estado;\n  item.json.horaJustificacion = justificacion;\n}\n\nreturn $input.all();\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1220,
+        220
+      ],
+      "id": "d77044ed-e993-4610-95d6-93bf6f865eef",
+      "name": "Verificar horarios sabado"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "35618fe3-477f-430e-91cd-60c46a5c8d9b",
+              "name": "Fecha valida?",
+              "value": "=Estado:{{ $json.horaEstado }}\nJustificacion:{{ $json.horaJustificacion }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1440,
+        220
+      ],
+      "id": "be33d7e4-fe43-47eb-9631-29942dc675d5",
+      "name": "Edit Fields2"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d31283d5-aa5a-432d-a457-9a071ee666f6",
+              "name": "mensaje enviado",
+              "value": "La fecha ingresada es pasada, porfavor ingrese una fecha valida",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -60,
+        -200
+      ],
+      "id": "6c7cf2b2-c358-44e7-9153-867b431ddc65",
+      "name": "Edit Fields3"
+    },
+    {
+      "parameters": {
+        "jsCode": "const fechaTexto = $input.first().json.Fecha;\nconst fechaInput = new Date(fechaTexto);\nconst fechaActual = new Date();\n\n// Formatear ambas fechas a YYYY-MM-DD\nconst formatoFecha = (fecha) => fecha.toISOString().substring(0, 10);\n\nconst fechaInputStr = formatoFecha(fechaInput);\nconst fechaActualStr = formatoFecha(fechaActual);\n\nif (fechaInputStr < fechaActualStr) {\n  return [\n    {\n      json: {\n        valida: false,\n        mensaje: \"Fecha inválida. Es una fecha pasada.\",\n        fecha: fechaInputStr\n      }\n    }\n  ];\n} else {\n  return [\n    {\n      json: {\n        valida: true,\n        mensaje: \"La fecha es válida (hoy o en el futuro).\",\n        fecha: fechaInputStr,\n        sede: $input.first().json.Sede,\n        tiempo: $input.first().json.Tiempo\n      }\n    }\n  ];\n}\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -560,
+        0
+      ],
+      "id": "02f9a6fe-8c5e-48fa-9f36-62e83a8da0e6",
+      "name": "Fecha pasada o futura?"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $('Edit Fields5').first().json.Fecha;\n\n// Convertir a objeto Date\nconst date = new Date(raw);\n\n// Formatear componentes\nconst dd = String(date.getDate()).padStart(2, '0');\nconst mm = String(date.getMonth() + 1).padStart(2, '0'); // getMonth() es base 0\nconst yyyy = date.getFullYear();\nconst HH = String(date.getHours()).padStart(2, '0');\nconst min = String(date.getMinutes()).padStart(2, '0');\n\n// Resultado final\nconst formatted = `${dd}/${mm}/${yyyy} ${HH}:${min}`;\n\nreturn [{ json: { formato_final: formatted } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -20,
+        20
+      ],
+      "id": "d8f4198b-d47d-435f-9067-67798a27e217",
+      "name": "Formatear fecha"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json.formato_final; // \"17/04/2025 08:00\"\n\nconst [fechaRaw, hora] = input.split(\" \");\nconst [dia, mes, año] = fechaRaw.split(\"/\");\n\nconst fechaISO = `${año}-${mes}-${dia}T00:00:00Z`;\nconst fechaDate = new Date(fechaISO);\nconst sede = $('Fecha pasada o futura?').first().json.sede\nconst tiempo = $('Fecha pasada o futura?').first().json.tiempo\n\nconst diasSemana = [\"domingo\", \"lunes\", \"martes\", \"miércoles\", \"jueves\", \"viernes\", \"sábado\"];\nconst diaSemana = diasSemana[fechaDate.getUTCDay()];\n\nreturn [{\n  json: {\n    query: input,\n    fecha: fechaRaw,\n    hora: hora,\n    diaSemana: diaSemana,\n    sede: sede,\n    tiempo: tiempo\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        180,
+        20
+      ],
+      "id": "1af33dc9-8d70-4fe2-981b-92446240cec3",
+      "name": "Obtener hora y dia de la semana"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "aa43dfb1-0038-4295-ba3b-775630ef858f",
+              "leftValue": "={{ $json.diaSemana }}",
+              "rightValue": "domingo",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        380,
+        20
+      ],
+      "id": "76c5d24d-32bc-425d-8f17-90dfcc432677",
+      "name": "Es domingo?"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "05d80444-201b-40ac-83a3-642c56669aa3",
+              "leftValue": "={{ $json.diaSemana }}",
+              "rightValue": "=sábado",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        340
+      ],
+      "id": "663cab38-8c89-431f-b326-0c101c4649ea",
+      "name": "es sabado?"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b5fbe098-7ea1-4cda-abc8-ec9b060131c3",
+              "leftValue": "={{ $json.valida }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -340,
+        0
+      ],
+      "id": "14715040-eb23-4926-a582-314b202df19b",
+      "name": "valida?"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.sede }}",
+                    "rightValue": "Centro - calle Dean Funes",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "e7f4acc3-a12f-4c5b-b5e8-f68654206228"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "centro"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "18b09828-8801-4805-9b35-9c099e04a4f0",
+                    "leftValue": "={{ $json.sede }}",
+                    "rightValue": "Barrio Talleres Este",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "barrio"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        600,
+        200
+      ],
+      "id": "6a5ba13e-3506-4903-af5a-3203c3ab7f97",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "jsCode": "function convertirAHorasMinutos(horaStr) {\n  const [hh, mm] = horaStr.split(':').map(Number);\n  return hh * 60 + mm;\n}\n\nconst diasPermitidos = [\"martes\", \"viernes\"];\n\nfor (const item of $input.all()) {\n  const horaInput = item.json.hora; // Ej: \"11:30\"\n  const diaInput = ($input.first().json.diaSemana || \"\").toLowerCase(); // Ej: \"lunes\"\n\n  const minutosInput = convertirAHorasMinutos(horaInput);\n\n  // Definir rangos en minutos\n  const inicioAtencion = convertirAHorasMinutos(\"09:15\");\n  const finAtencion = convertirAHorasMinutos(\"19:00\");\n  const inicioAlmuerzo = convertirAHorasMinutos(\"13:00\");\n  const finAlmuerzo = convertirAHorasMinutos(\"14:00\");\n\n  let estado = \"válido\";\n  let justificacion = \"\";\n\n  if (!diasPermitidos.includes(diaInput)) {\n    estado = \"inválido\";\n    justificacion = \"Día no permitido para sede: Centro\";\n  } else if (minutosInput < inicioAtencion || minutosInput >= finAtencion) {\n    estado = \"inválido\";\n    justificacion = \"Hora fuera de horario de atención\";\n  } else if (minutosInput >= inicioAlmuerzo && minutosInput < finAlmuerzo) {\n    estado = \"inválido\";\n    justificacion = \"Horario de almuerzo\";\n  }\n\n  item.json.horaEstado = estado;\n  item.json.horaJustificacion = justificacion;\n}\n\nreturn $input.all();\n\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        -80
+      ],
+      "id": "276f564b-c98e-4e26-819a-6a8393b05c6e",
+      "name": "Verificacion hora, cambiar codigo si necesita cambiar horarios1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "35618fe3-477f-430e-91cd-60c46a5c8d9b",
+              "name": "Fecha valida?",
+              "value": "=Estado:{{ $json.horaEstado }}\nJustificacion:{{ $json.horaJustificacion }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1440,
+        -80
+      ],
+      "id": "d2b549d9-67f1-46a4-b764-5a37d6b4c4d2",
+      "name": "Edit Fields4"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a40a0e24-e723-43de-8278-64987fd9c7da",
+              "name": "Fecha",
+              "value": "={{ $json.Fecha }}",
+              "type": "string"
+            },
+            {
+              "id": "308efc0e-76e1-498c-85e3-14b8ce48e181",
+              "name": "Sede",
+              "value": "={{ $json.Sede }}",
+              "type": "string"
+            },
+            {
+              "id": "1ca9948c-2a79-48dd-8048-e7521b001115",
+              "name": "Tiempo",
+              "value": "={{ $json.Tiempo }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -820,
+        0
+      ],
+      "id": "774863f8-6322-426e-9eac-2e08e07d0486",
+      "name": "Edit Fields5"
+    }
+  ],
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "Fecha": "2025-08-19T14:00:00",
+          "Sede": "Centro - calle Dean Funes",
+          "Tiempo": 15
+        }
+      }
+    ]
+  },
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verificacion hora, cambiar codigo si necesita cambiar horarios": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verificar horarios sabado": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fecha pasada o futura?": {
+      "main": [
+        [
+          {
+            "node": "valida?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formatear fecha": {
+      "main": [
+        [
+          {
+            "node": "Obtener hora y dia de la semana",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obtener hora y dia de la semana": {
+      "main": [
+        [
+          {
+            "node": "Es domingo?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Es domingo?": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "es sabado?": {
+      "main": [
+        [
+          {
+            "node": "Verificar horarios sabado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Verificacion hora, cambiar codigo si necesita cambiar horarios",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "valida?": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Formatear fecha",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Verificacion hora, cambiar codigo si necesita cambiar horarios1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "es sabado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verificacion hora, cambiar codigo si necesita cambiar horarios1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields5": {
+      "main": [
+        [
+          {
+            "node": "Fecha pasada o futura?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Argentina/Buenos_Aires",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "f2aff89d-5149-4fe0-8042-a130cf1b42d7",
+  "meta": {
+    "instanceId": "fc178f6b3587cafdab72aee68382650018106b514488704dc558a7debf7e7a58"
+  },
+  "id": "nEAssn6MUQU4jKgN",
+  "tags": []
+}

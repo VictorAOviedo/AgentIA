@@ -1,0 +1,536 @@
+{
+  "name": "BBDD_Pacientes",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "jsonExample",
+        "jsonExample": "{\n  \"nombre\": \"Victor\",\n  \"apellido\": \"Oviedo\",\n  \"telefono\": 5493516715554,\n  \"isj\": \"si\",\n  \"fecha\": \"30/07/2025\",\n  \"hora\": \"20:11\"\n}"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "e41dbd36-6352-49a4-b975-5182b3ddac1c",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1mLBFSMi1adnf3RMJpxKGivJoGkqsKM5I0shCRKNOvNk",
+          "mode": "list",
+          "cachedResultName": "BBDD_pacientes",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mLBFSMi1adnf3RMJpxKGivJoGkqsKM5I0shCRKNOvNk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mLBFSMi1adnf3RMJpxKGivJoGkqsKM5I0shCRKNOvNk/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        440,
+        0
+      ],
+      "id": "73e1301f-433c-414e-bd5f-3ce1639baa5a",
+      "name": "Get row(s) in sheet",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "qSXyCe0WeqjVoFOd",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Obtener los datos de entrada desde el nodo \"When Executed by Another Workflow\"\nconst entrada = $node[\"When Executed by Another Workflow\"].json;\n\nconst nuevo = {\n  nombre: entrada.nombre?.trim().toLowerCase(),\n  apellido: entrada.apellido?.trim().toLowerCase(),\n  telefono: entrada.telefono?.toString().trim(),\n  isj: entrada.isj?.trim().toLowerCase()\n};\n\n// Obtener todas las filas del Sheets\nconst filas = $items(\"Get row(s) in sheet\");\n\nlet yaExiste = false;\nlet datosCambiaron = false;\nlet rowParaActualizar = null;\n\nfor (const item of filas) {\n  const fila = item.json;\n\n  const nombreFila = fila.Nombre?.trim().toLowerCase();\n  const apellidoFila = fila.Apellido?.trim().toLowerCase();\n  const telefonoFila = fila.Telefono?.toString().trim();\n  const isjFila = fila.ISJ?.trim().toLowerCase();\n\n  if (nombreFila === nuevo.nombre && apellidoFila === nuevo.apellido) {\n    yaExiste = true;\n\n    if (telefonoFila !== nuevo.telefono || isjFila !== nuevo.isj) {\n      datosCambiaron = true;\n      rowParaActualizar = fila.row_number;\n    }\n\n    break;\n  }\n}\n\nreturn [\n  {\n    json: {\n      yaExiste,\n      datosCambiaron,\n      rowParaActualizar,\n      ...nuevo\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ],
+      "id": "6030f52b-9ae8-49a6-823c-294a969e4da8",
+      "name": "Verificacion"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1a3d205b-c2e9-4057-861a-3d276ae5172c",
+              "name": "Nombre_bbdd",
+              "value": "={{ $json.Nombre }}",
+              "type": "string"
+            },
+            {
+              "id": "0662d94a-2807-433e-87e4-edad248d6b2d",
+              "name": "Apellido_bbdd",
+              "value": "={{ $json.Apellido }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        660,
+        0
+      ],
+      "id": "6985d804-2224-4e19-99b0-02a79834e7a4",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3928087d-c640-45f8-af96-079e9fed5c68",
+              "leftValue": "={{ $json.yaExiste }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1100,
+        0
+      ],
+      "id": "3da9c1df-2c1e-45da-80c7-e1391b81bdfa",
+      "name": "paciente ya existe en bbdd?"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e6471e24-ffe3-4e76-975e-280691a33013",
+              "name": "nombre",
+              "value": "={{ $json.nombre }}",
+              "type": "string"
+            },
+            {
+              "id": "6fbe85f7-2f4f-4177-9b3d-3d97163c8170",
+              "name": "apellido",
+              "value": "={{ $json.apellido }}",
+              "type": "string"
+            },
+            {
+              "id": "b3f3c4d0-c8e9-4fc4-979e-bb9d78b5ebdf",
+              "name": "telefono",
+              "value": "={{ $json.telefono }}",
+              "type": "number"
+            },
+            {
+              "id": "97153922-253f-4028-b35b-0a950883a694",
+              "name": "isj",
+              "value": "={{ $json.isj }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ],
+      "id": "5710d6f9-f9db-48e6-a647-d8af8c7f4a29",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1mLBFSMi1adnf3RMJpxKGivJoGkqsKM5I0shCRKNOvNk",
+          "mode": "list",
+          "cachedResultName": "BBDD_pacientes",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mLBFSMi1adnf3RMJpxKGivJoGkqsKM5I0shCRKNOvNk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mLBFSMi1adnf3RMJpxKGivJoGkqsKM5I0shCRKNOvNk/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Apellido": "={{ $('Edit Fields1').first().json.apellido }}",
+            "ISJ": "={{ $('Edit Fields1').first().json.isj }}",
+            "Nombre": "={{ $('Edit Fields1').first().json.nombre }}",
+            "Telefono": "={{ $('Edit Fields1').first().json.telefono }}",
+            "Fecha": "={{ $('When Executed by Another Workflow').first().json.fecha }}",
+            "Hora": "={{ $('When Executed by Another Workflow').first().json.hora }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Nombre",
+              "displayName": "Nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Apellido",
+              "displayName": "Apellido",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Telefono",
+              "displayName": "Telefono",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ISJ",
+              "displayName": "ISJ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Fecha",
+              "displayName": "Fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Hora",
+              "displayName": "Hora",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        1320,
+        100
+      ],
+      "id": "f932654e-1b22-461b-8d13-ef4417c23ff2",
+      "name": "agregar pacente a BBDD",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "qSXyCe0WeqjVoFOd",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9bee2730-8c54-4276-94a9-dca0194f0e3d",
+              "leftValue": "={{ $('Verificacion').item.json.datosCambiaron }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        -100
+      ],
+      "id": "b66a5392-67b8-4eb9-b21a-159a78e11360",
+      "name": "datos cambiaron?"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1mLBFSMi1adnf3RMJpxKGivJoGkqsKM5I0shCRKNOvNk",
+          "mode": "list",
+          "cachedResultName": "BBDD_pacientes",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mLBFSMi1adnf3RMJpxKGivJoGkqsKM5I0shCRKNOvNk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mLBFSMi1adnf3RMJpxKGivJoGkqsKM5I0shCRKNOvNk/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_number": "={{ $json.rowParaActualizar }}",
+            "Telefono": "={{ $json.telefono }}",
+            "ISJ": "={{ $json.isj }}"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "Nombre",
+              "displayName": "Nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Apellido",
+              "displayName": "Apellido",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Telefono",
+              "displayName": "Telefono",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ISJ",
+              "displayName": "ISJ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Fecha",
+              "displayName": "Fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        1540,
+        -200
+      ],
+      "id": "8770cf92-ee8f-4e3c-ba14-63bd462a3d41",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "qSXyCe0WeqjVoFOd",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1540,
+        0
+      ],
+      "id": "d361a405-e0ba-44cb-9a89-94c976231ed3",
+      "name": "No Operation, do nothing"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Verificacion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verificacion": {
+      "main": [
+        [
+          {
+            "node": "paciente ya existe en bbdd?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "paciente ya existe en bbdd?": {
+      "main": [
+        [
+          {
+            "node": "datos cambiaron?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "agregar pacente a BBDD",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "datos cambiaron?": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Argentina/Buenos_Aires",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "6e857693-7795-4f24-9eeb-e8789e600514",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fc178f6b3587cafdab72aee68382650018106b514488704dc558a7debf7e7a58"
+  },
+  "id": "4FLyUf4D19z3DG7X",
+  "tags": []
+}

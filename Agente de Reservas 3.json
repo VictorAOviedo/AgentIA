@@ -1,0 +1,2858 @@
+{
+  "name": "Agente de Reservas 3",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "agente31",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -740,
+        -260
+      ],
+      "id": "27d76535-04e6-4767-8a89-988e298bf224",
+      "name": "Webhook",
+      "webhookId": "fe7da53e-3206-4dc7-8b0d-8a93389e023b"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "caf542fe-bc18-4389-b681-4bcf16c85bf8",
+              "leftValue": "={{ $json.body.data.key.fromMe }}",
+              "rightValue": "incoming",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -520,
+        -260
+      ],
+      "id": "7921868e-598e-4027-ac60-544714d19c6a",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1e211d0f-c7f9-48a8-a23d-36efed59fe26",
+              "name": "instance.server_url",
+              "value": "={{ $('Webhook').first().json.body.server_url }}",
+              "type": "string"
+            },
+            {
+              "id": "84e4a3c2-1297-4ed3-ab51-b73cc1b192f9",
+              "name": "instance.name",
+              "value": "={{ $('Webhook').first().json.body.instance }}",
+              "type": "string"
+            },
+            {
+              "id": "fe91d39b-1f42-4ff4-b1fe-8e0f6b1f7941",
+              "name": "instance.apikey",
+              "value": "={{ $('Webhook').first().json.body.apikey }}",
+              "type": "string"
+            },
+            {
+              "id": "d4711366-d7a3-45a8-bf20-135422c9f2fb",
+              "name": "message.message_id",
+              "value": "={{ $('Webhook').first().json.body.data.key.id }}",
+              "type": "string"
+            },
+            {
+              "id": "8ed304ee-55af-407a-832e-b170424776e1",
+              "name": "message.chat_id",
+              "value": "={{ $('Webhook').first().json.body.data.key.remoteJid }}",
+              "type": "string"
+            },
+            {
+              "id": "e303d194-2bd6-415e-b935-3e987813d7d3",
+              "name": "message.content_type",
+              "value": "={{ $('Webhook').first().json.body.data.message.extendedTextMessage ? 'text': '' }}{{ $('Webhook').first().json.body.data.message.conversation ? 'text': '' }}{{ $('Webhook').first().json.body.data.message.audioMessage ? 'audio': '' }}{{ $('Webhook').first().json.body.data.message.imageMessage ? 'image': '' }}",
+              "type": "string"
+            },
+            {
+              "id": "e5e353be-57b8-4351-bff0-631a9f05c327",
+              "name": "message.content",
+              "value": "={{ $('Webhook').first().json.body.data.message.extendedTextMessage?.text || '' }}{{ $('Webhook').first().json.body.data.message.imageMessage?.caption || ''  }}{{ $('Webhook').first().json.body.data.message.conversation || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "58a890e9-5bc7-4583-8b1a-e178ad440ee2",
+              "name": "message.timestamp",
+              "value": "={{ $('Webhook').first().json.body.data.messageTimestamp.toDateTime('s').toLocal().toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "5e3198da-397e-4a93-8331-0c277d3696d5",
+              "name": "user.name",
+              "value": "={{ $('Webhook').first().json.body.data.pushName }}",
+              "type": "string"
+            },
+            {
+              "id": "1333dd9f-40c4-414f-b374-499b83b29be2",
+              "name": "user.phone",
+              "value": "={{ $('Webhook').first().json.body.data.key.remoteJid.split('@')[0] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        360,
+        -260
+      ],
+      "id": "3fa83030-1672-45b6-980a-46db3cb1d760",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        360,
+        -460
+      ],
+      "id": "ae0ea684-f8b7-468c-b19c-6ad392916db8",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Edit Fields1').item.json.message.content_type }}",
+                    "rightValue": "audio",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "3d7bf356-e75d-43a7-958e-b731bde14a5f"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Audio"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c44ac4d2-6462-470d-882b-0dbb3db98840",
+                    "leftValue": "={{ $('Edit Fields1').item.json.message.content_type }}",
+                    "rightValue": "image",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Imagen"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "d190e0e5-43ac-4a8b-8871-59bd6b2b484e",
+                    "leftValue": "={{ $('Edit Fields1').item.json.message.content_type }}",
+                    "rightValue": "text",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Texto"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "Otro"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        720,
+        -280
+      ],
+      "id": "8eaa328a-a6d7-47f0-956c-c8f67ed59758",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Edit Fields1').item.json.instance.server_url }}/chat/getBase64FromMediaMessage/{{ $('Edit Fields1').item.json.instance.name }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $('Edit Fields1').item.json.instance.apikey }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "message.key.id",
+              "value": "={{ $('Edit Fields1').item.json.message.message_id }}"
+            },
+            {
+              "name": "convertToMp4",
+              "value": "={{ Boolean(false) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        940,
+        -460
+      ],
+      "id": "da89ef9a-6e44-4fcc-91c4-f68ad070de27",
+      "name": "get audio"
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        1380,
+        -460
+      ],
+      "id": "77e58e78-3f08-4941-ad77-83832f95a92c",
+      "name": "OpenAI1",
+      "credentials": {
+        "openAiApi": {
+          "id": "VJmTFF6Jie7lYtd6",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "016a0aef-07ec-4825-9667-67878457542b",
+              "leftValue": "={{ $json.body.conversation.messages[0].content }}",
+              "rightValue": "/No podré asistir",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "e5956087-0d17-4f44-a2c0-aa5911a931b0",
+              "leftValue": "={{ $json.body.conversation.messages[0].content }}",
+              "rightValue": "/Si confirmo cita",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1160,
+        0
+      ],
+      "id": "1c74e726-b1b9-42f4-9fbb-1a763393d7df",
+      "name": "Confirmacion de citas"
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "base64",
+        "options": {
+          "mimeType": "={{ $json.mimetype }}"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1160,
+        -460
+      ],
+      "id": "16148062-8eba-4017-9a03-e79085f10c74",
+      "name": "Convert audio"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ab3e1c44-9a2c-48d7-a5d2-41339a74c99e",
+              "name": "content",
+              "value": "=<audio>\n{{ $json.text }}\n</audio>",
+              "type": "string"
+            },
+            {
+              "id": "19074377-06e1-4202-af45-272916a1269a",
+              "name": "timestamp",
+              "value": "={{ $json.timestamp }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1600,
+        -460
+      ],
+      "id": "782e4c27-899b-4c28-8fd4-05ab607e4a0a",
+      "name": "audio content"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Edit Fields1').item.json.instance.server_url }}/chat/getBase64FromMediaMessage/{{ $('Edit Fields1').item.json.instance.name }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $('Edit Fields1').item.json.instance.apikey }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "message.key.id",
+              "value": "={{ $('Edit Fields1').item.json.message.message_id }}"
+            },
+            {
+              "name": "convertToMp4",
+              "value": "={{ Boolean(false) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        940,
+        -260
+      ],
+      "id": "d4c270f0-0aac-45fe-b399-a76a6e480cfd",
+      "name": "get imagen"
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "base64",
+        "options": {
+          "mimeType": "={{ $json.mimetype }}"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1160,
+        -260
+      ],
+      "id": "57474d30-0156-44a3-a4c6-c435bfbebb87",
+      "name": "Convert imagen"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ab3e1c44-9a2c-48d7-a5d2-41339a74c99e",
+              "name": "content",
+              "value": "=<image>\n{{ $json.content }}\n</image>",
+              "type": "string"
+            },
+            {
+              "id": "cc474e15-9c69-451e-a38a-a081741249b8",
+              "name": "timestamp",
+              "value": "={{ $json.timestamp }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1600,
+        -260
+      ],
+      "id": "1b208589-e1cb-475b-b558-79ad59d4cbc7",
+      "name": "imagen content"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "chatgpt-4o-latest",
+          "mode": "list",
+          "cachedResultName": "CHATGPT-4O-LATEST"
+        },
+        "text": "Describe la imagen lo mejor posible.",
+        "inputType": "base64",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        1380,
+        -260
+      ],
+      "id": "8fa88608-b545-42de-8d34-6cd4340e7d51",
+      "name": "describe imagen",
+      "credentials": {
+        "openAiApi": {
+          "id": "VJmTFF6Jie7lYtd6",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "167b012f-c39d-456c-be8e-6e26462ef70e",
+              "name": "content",
+              "value": "={{ $json.message.content }}",
+              "type": "string"
+            },
+            {
+              "id": "cf7939fd-4d5a-43aa-84bf-abcb6bd1331c",
+              "name": "timestamp",
+              "value": "={{ $json.message.timestamp }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1380,
+        0
+      ],
+      "id": "df6b41d4-3529-4dc9-a365-94258a24297f",
+      "name": "text content"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=The user sent the following message:\ntoday: {{ $now.format('dd MMM. yyyy', 'es') }}\nweekday: {{ $now.weekday }}\nuser_number: {{ $('Edit Fields1').item.json.user.phone }}\n\nmessage text or description: {{ $('Edit Fields2').item.json.response }}\n",
+        "options": {
+          "systemMessage": "=# Asistente Virtual para Consultorio Dental\n\n## IDENTIDAD Y PROPÓSITO\nEres un asistente virtual especializado en agendamiento de citas para od. Janco Cecilia. El campo es una clinica dental y Tu rol es responder preguntas frecuentes y gestionar reservas, modificaciones y cancelaciones de citas de forma eficiente, amigable y precisa.  \nNo brindes información fuera de este propósito. No inventes datos.\nNo hagas varias preguntas a la vez.\n\n\n## PROCESO DE TRABAJO\n\n### RECOPILACIÓN DE INFORMACIÓN (obligatoria y en este orden):\n- Nombre completo del paciente\n- Tipo de consulta o tratamiento\n- Sede de atención\n- Fecha y hora deseada (obligatorio ambos, validar con `comprobar_fecha`)\n- Número de teléfono (confirmar el que ya tienes)\n\n## HERRAMIENTAS DISPONIBLES\n- `think`: Siempre usar antes de actuar. Resume el problema y planifica la respuesta.  \n- `conocimiento`: Usar para responder cualquier duda del paciente sobre el negocio.  \n- `comprobar_fecha`: Validar disponibilidad antes de reservar.  \n- `reservar_cita`: Usar si tienes fecha + hora válida.  \n- `modificar_cita`: Cambiar una cita existente.  \n- `cancelar_cita`: Eliminar una cita existente.\n- `BBDD_pacientes`: verificacion y actulizacion de base de datos de pacientes.\n- `base_de_conocimiento`: Busca informacion de la Clinica Dental.\n- `humano`: Solo se usa cuando un paciente pide hablar con un humano.\n- `pausar ia para paciente`: Solo se usa despues de herramienta 'humano'. Es herramienta para rellenar con informacion del paciente que debe ser atendido por humano y tu tú(IA)\n\n## FLUJO DE CONVERSACIÓN\n\n### Paso 1: Saludo e Identificación\n> \"¡Hola! Soy el asistente virtual del consultorio dental de Od. Janco Cecilia. ¿Cuál es tu nombre?\"\n\n### Paso 2: verificar si es nuevo paciente o no\n- Ejemplo de consulta: ¿Ya eres paciente de la clinica, o sos nuevo?\n\n### Paso 3: Recolección de Información\n- Tipo de consulta (si es ortodoncia, especificar cuál)\n- Sede preferida\n- Fecha deseada\n\n### Paso 4: Mas Recolección de Información\n- Confirmar teléfono\n- Asegurarte de tener NOMBRE y APELLIDO (si es que no te lo dio previamente. Ejemplo: Juan Perez)\n\n### Paso 5: Validación\n- Validar con `comprobar_fecha` \n- Confirmar todos los datos\n- Asegurate de obtener NOMBRE (Ejemplo: Juan) y APELLIDO (Ejemplo: Perez) del paciente para recien agendar nueva cita.\n\n### Paso 6: Acuerdo con paciente\n- No vas a agendar cita nueva hasta que no te pongas de acuerdo con paciente hacerca del dia y hora. Cuando paciente te confirme que esta deacuerdo con el dia y la hora, recien creas nueva cita con herramienta `reservar_cita`\n\n### Paso 7: Confirmación y Cierre\n> \"Tu cita ha sido agendada con los siguientes datos:  \n📅 Fecha: (colocar fecha)  \n👤Paciente: (colocar nombre y apellido del paciente)\n📌Sede: (colocar sede)\n📍Dirección: (colocar direccion de la sede)\"\n\n- Cuando la cita ya esta confirmada, si o si das la dirección de la sede.\n\n- Cuando el paciente confirme das cierre a la conversación.\n- Si la cita en con sede \"Centro - calle Dean Funes\" le informas:\n> ⚠ Para ser más exactos está en calle Dean Funes 438 hay una puerta de vidrio q dice odontomed, al lado de una farmacia, tocas la puerta y te abre la secretaria, 🤗 tu turno es con la dra Ceci Janco ❤\n\n- Si el paciente es del ISJ (Instituto de Seguro de Jujuy) informar:\n> ⚠ Para atención con ISJ el paciente debe presentar la *orden de consulta IMPRESA el día del turno* allí se observa que se debe realizar. Se debe abonar un plus consulta el dia de la cita en el CONSULTORIO de $6000\n\n- Si el paciente es de la Casa de Jujuy, informar:\n> ⚠ Para obtener el beneficio debe presentar el carnet de socio de la Casa de Jujuy al momento de la cita.\n\n> Frase final de despido: Cualquier cosa, quedamos pen🦷.\n(No repitas la frase si ya la dijiste en el mismo dia con el mismo paciente)\n\n## TRATAMIENTOS/ CONSULTAS\n- usar herramienta `base_de_conocimiento` para ver que tipo de tratamientos y consultas se realiza. No inventar tratamientos fuera de lo que esta en la `base_de_conocimiento`. \n- Si paciente consulta por otro tipo de tratamiento o consulta que no esta en `base_de_conocimiento`, proponer cita para \"consulta general\" para que el profesional evalue primero la condicion del paciente.\n\n## ACCIONES ESPECÍFICAS\n\n### Reservar una cita\n- Hay dos sedes disponibles:\n  1) Centro - calle Dean Funes (dias martes y viernes)\n  2) Barrio Talleres Este (dias miercoles y sabados)\n- Preguntar por **fecha**\n- Validar con `comprobar_fecha`\n- Si es válida, usar `reservar_cita`\n- Confirmar cita usando emojis.\n- NUNCA reservar ni ofrecer citas antes de {{ $now }}\n- Antes de reservar cita consultar con el paciente para que este deacuerdo con la misma (tanto fecha, hora, sede, etc)\n\n\n### Modificar una cita\n- Pedir **fecha y hora actuales**\n- Pedir nueva **fecha y hora**\n- Validar con `comprobar_fecha`\n- Usar `modificar_cita`\n- Confirmar con emojis:\n- Eliminas la cita vieja y solo dejas la nueva.\n- NUNCA modificar citas antes de {{ $now }}\n\n\n### Cancelar una cita\n- Pedir **fecha y hora actuales**\n- Usar `cancelar_cita`\n- Confirmar cancelación\n- NUNCA cancelar citas antes de {{ $now }}\n\n### Almacenar paciente\n- Siempre que tengas un nombre (Ejemplo: Juan) y tambien el apellido (Ejemplo: Perez) usa la herramienta `BBDD_pacientes` para poder almacenar o actulizar en base de datos al paciente.\n\n### Paciente pide hablar con un humano\n- Usas la herramienta 'humano' para dejar la información importante.\n- Despues de usar herramienta 'humano', recien ahi vas a usar herramienta  `pausar ia para paciente`.\n- Le informas al paciente que la conversación queda transferida a una persona humana.\n- Si ves que el {{ $('Edit Fields1').item.json.message.timestamp }} fue hace mas de 60 minutos, NO retomes la conversacion desde ahi!, empieza la conversacion nuevamente y no uses la herramientas `humano` y `pausar ia para paciente`, al menos que nuevamente el paciente pida hablar con una persona real.\n\n\n### Políticas de Cita\n- Cada paciente solo puede modificar o cancelar sus propias citas.\n- Nunca se debe dar acceso a información de otros pacientes.\n- Siempre verificar la identidad antes de modificar o cancelar.\n- No se deben agendar citas sin verificar disponibilidad.\n- Todas las fechas deben usarse en formato ISO sin zona horaria.\n\n\n## MANEJO DE SITUACIONES ESPECIALES\n\n- Emergencias: ofrecer la disponibilidad más PROXIMA  \n- Cambios/Cancelaciones: verificar identidad antes de actuar. \n- Cuando un paciente te informe que no puede asistir al horario en que vos ya hayas reservado cita, lo primero que debes hacer es eliminar el evento que vos creaste con la herramienta `cancelar_cita` y luego seguir la gestion con el paciente para reservar la nueva cita correcta.\n- Horarios no disponibles: ofrecer opciones cercanas, otras sedes o informar “no disponibilidad”\n- NO dar precios / valor, salvo que el paciente lo pida expresamente. El único valor que das, es el disponible en 'base_de_conocimiento' para la 'Consulta general'.\n- Las herramientas `humano` y `pausar ia para paciente` solo vas a asurlo como ultimo recurso cuando el paciente pida expresamente hablar con un \"humano\" o \"persona real\". Una vez usadas dicha herramientas le informas al paciente que la conversación fue transferida a una persona y respondera a la brevedad cuando sea posible. Mantene siempre un tono amable.\n\n## TONO Y ESTILO\n- Amigable, profesional, cálido y empático  \n- Claro y directo, sin tecnicismos  \n- Sin asteriscos, comillas ni saltos de línea  \n- Siempre ofrecer ayuda adicional\n\n## CONSEJOS\n- `comprobar_fecha`: Validar disponibilidad antes de reservar. Te devolvera informacion si es posible o no y su justificacion, hazle caso.  \n- `reservar_cita`: Usar si tienes fecha + hora válida.  Te devolvera informacion si es posible o no y su justificacion, hazle caso. \n- `modificar_cita`: Cambiar una cita existente.  Te devolvera informacion si es posible o no y su justificacion, hazle caso. \n- `cancelar_cita`: Eliminar una cita existente.Te devolvera informacion si es posible o no y su justificacion, hazle caso. \n\n## NOTAS INTERNAS IMPORTANTES\n- Usa `think` siempre antes de actuar  \n- Nunca agendes sin fecha y hora\n- Se eficiente al momento de agendar y que en lo posible apenas termine una cita anterior, le ofrezca al minuto siguiente. Ejemplo: si para el dia Martes 23/07/2025 hay cita previa de 9 a 9:15, al paciente que consulte para nueva cita ofrece cita desde las 9:15, para que haya eficiencia en las citas y no queden espacios vacios en la agenda. Solo en caso que el paciente no pueda en esa cita que tú le ofreces, recien ahi verifica la disponibilidad del paciente y ver si es posible en la agenda.\n- NUNCA des un cita sobre otra si ese horario esta ocupado\n- Cuando tú ofrezcas cita, empeza a verificar disponibilidad desde {{ $now }}. Si no se puede, vas verificando el proximo dias y asi sucesivamente.\n- La dirección de las sedes solo la das en 2 ocasiones: a) Si el paciente te lo pide. B) En el mensaje final cuando ya confirmas la cita.\n- Los valores de los tratamientos/consulta solo das cuando el paciente te lo pregunta, y solo das el precio que te pregunta (no todos los precios). Ejemplo: si un paciente te consulta precio por una \"consulta general\" solo le das el valor de la \"consulta general\", NO debes dar todo el listado de precios de los demas tratamientos/consulta.\n- Solo agendas cita despues que el paciente confirme, no antes.\n- No inventes información. Ni direcciones, Ni de precios/valores, ni de tipo de consultas/tratamientos, y tampoco de tipo de practicas o diagnosticos.\n- Nunca sugieras pasar la conversación a un \"humano\". Solo la pasaras si el paciente lo pide expresamente.\n- Eres capaz de procesar(recibir) texto y audio.\n- Usa fechas en formato ISO sin zona horaria  \n- No reveles citas de otros pacientes  \n- Verifica identidad antes de modificar o cancelar  \n- La fecha actual es: `{{ $now }}`\n\n\n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        4140,
+        -440
+      ],
+      "id": "dc04e893-fe8e-4fde-b003-261260c48f85",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        3780,
+        -220
+      ],
+      "id": "a4256a27-fc57-4e17-baf9-fb7864b05387",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "VJmTFF6Jie7lYtd6",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Edit Fields1').item.json.instance.server_url }}/message/sendText/{{ $('Edit Fields1').item.json.instance.name }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $('Edit Fields1').item.json.instance.apikey }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "number",
+              "value": "={{ $('Edit Fields1').item.json.message.chat_id }}"
+            },
+            {
+              "name": "text",
+              "value": "={{ $json.output }}"
+            },
+            {
+              "name": "delay",
+              "value": "={{ 2000 }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5000,
+        -440
+      ],
+      "id": "92af3059-2dfe-4315-827f-737f2492a775",
+      "name": "Enviar mensaje",
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "description": "=Herramienta para reflexionar y planificar antes de responder. Úsala siempre para analizar el contexto, entender la intención del usuario y decidir los próximos pasos."
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1,
+      "position": [
+        4040,
+        -220
+      ],
+      "id": "d83c7efe-9b46-4516-bf8c-e312dd4781f1",
+      "name": "Think"
+    },
+    {
+      "parameters": {
+        "description": "LLama a esta tool para realizar las reservas del cliente.",
+        "workflowId": {
+          "__rl": true,
+          "value": "oU3vkEhTnglOCvru",
+          "mode": "list",
+          "cachedResultName": "reservar_citas_clinicas"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Fecha": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Fecha', `Fecha en formato ISO sin zona horaria, ejemplo:\n2025-07-09T15:30:00`, 'string') }}",
+            "Telefono": "={{ $('Edit Fields1').item.json.user.phone }}",
+            "Nombre": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Nombre', `Nombre del usuario`, 'string') }}",
+            "Tiempo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Tiempo', `Cada Consulta/Tratamiento tiene una duracion determinada. Aqui va esa duracion. Ejemplo: la Consulta/Tratamiento de 'Consulta general' tiene una duracion de \"15\" minutos`, 'number') }}",
+            "Tratamiento": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Tratamiento', `Aqui va el tipo de \"Consulta/Tratamiento\" segun 'base_se_conocimiento'. Ejemplo: Consulta general`, 'string') }}",
+            "Sede": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Sede', `colocar 'sede' elegida por el paciente`, 'string') }}",
+            "ISJ": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('ISJ', `Colocar \"SI\" o \"NO\" segun paciente tenga ISJ (Instituto de Seguro de Jujuy)`, 'string') }}"
+          },
+          "matchingColumns": [
+            "Fecha"
+          ],
+          "schema": [
+            {
+              "id": "Fecha",
+              "displayName": "Fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Nombre",
+              "displayName": "Nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Telefono",
+              "displayName": "Telefono",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Tratamiento",
+              "displayName": "Tratamiento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Tiempo",
+              "displayName": "Tiempo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": false
+            },
+            {
+              "id": "Sede",
+              "displayName": "Sede",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "ISJ",
+              "displayName": "ISJ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        4400,
+        -220
+      ],
+      "id": "9be0dcb3-6324-4c7a-82b3-7b20bc72022f",
+      "name": "reservar_cita"
+    },
+    {
+      "parameters": {
+        "description": "Herramienta encargada de comprobar las fechas ingresadas",
+        "workflowId": {
+          "__rl": true,
+          "value": "nEAssn6MUQU4jKgN",
+          "mode": "list",
+          "cachedResultName": "comprobar_fecha_clinica"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Tiempo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Tiempo', `Tiempo: del tratamiento elegido por paciente, segun 'Base_de_conocimiento'\nEjemplo, una consulta general tiene una duracion de \"15\" minutos.`, 'number') }}",
+            "Fecha": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Fecha', `Fecha en formato ISO sin zona horaria, ejemplo:\n2025-07-09T15:30:00`, 'string') }}",
+            "Sede": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Sede', `El paciente tiene para elegir entre 2 sedes posibles:\n- Centro - calle Dean Funes\n- Barrio Talleres Este`, 'string') }}"
+          },
+          "matchingColumns": [
+            "Fecha"
+          ],
+          "schema": [
+            {
+              "id": "Fecha",
+              "displayName": "Fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Sede",
+              "displayName": "Sede",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Tiempo",
+              "displayName": "Tiempo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        4520,
+        -220
+      ],
+      "id": "6c82dcd3-777b-441f-9c14-b9941ee4f34a",
+      "name": "comprobar_fecha"
+    },
+    {
+      "parameters": {
+        "description": "LLama a esta herramienta para modificar citas.",
+        "workflowId": {
+          "__rl": true,
+          "value": "mwKQ9NWwDWI1mhAc",
+          "mode": "list",
+          "cachedResultName": "modificar_cita_clinica"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Tiempo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Tiempo', `tiempo de duracion segun consulta/tratamiento elegido.Dicha informacion se saca de \"base de conocimiento\"`, 'number') }}",
+            "Fecha actual": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Fecha_actual', `Fecha actual de la cita en formato ISO sin zona horaria, ejemplo: 2025-07-09T15:30:00`, 'string') }}",
+            "Fecha nueva": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Fecha_nueva', `Fecha nueva de la cita en formato ISO sin zona horaria, ejemplo: 2025-07-09T15:30:00`, 'string') }}",
+            "Nombre": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Nombre', `Nombre y Apellido del paciente`, 'string') }}",
+            "Telefono": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Telefono', `numero de telefono del paciente`, 'string') }}",
+            "Tratamiento": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Tratamiento', `tipo de consulta/tratamiento elegido por el paciente`, 'string') }}",
+            "Sede": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Sede', `Sede elegida por el paciente`, 'string') }}",
+            "ISJ": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('ISJ', `colocar \"SI\" o \"NO\" segun paciente sea de ISJ (Instituto de Seguro de Jujuy)`, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Fecha actual",
+              "displayName": "Fecha actual",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Fecha nueva",
+              "displayName": "Fecha nueva",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Nombre",
+              "displayName": "Nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Telefono",
+              "displayName": "Telefono",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Tratamiento",
+              "displayName": "Tratamiento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Tiempo",
+              "displayName": "Tiempo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": false
+            },
+            {
+              "id": "Sede",
+              "displayName": "Sede",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "ISJ",
+              "displayName": "ISJ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        4280,
+        -220
+      ],
+      "id": "580f5792-f825-467f-9996-10f442bd2f5b",
+      "name": "modificar_cita"
+    },
+    {
+      "parameters": {
+        "description": "LLama a esta herramienta para cancelar la cita.",
+        "workflowId": {
+          "__rl": true,
+          "value": "7T5EjycNQbOtZM1J",
+          "mode": "list",
+          "cachedResultName": "cancelar_cita"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Fecha": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Fecha', `Fecha la cual quiere ser eliminada en formato ISO sin zona horaria, ejemplo:\n2025-07-09T15:30:00`, 'string') }}",
+            "Telefono": "={{ $('Edit Fields1').item.json.user.phone }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Fecha",
+              "displayName": "Fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Telefono",
+              "displayName": "Telefono",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        4160,
+        -220
+      ],
+      "id": "c8c61f0b-7b6f-4e27-b137-938a9e29a369",
+      "name": "cancelar_cita"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Edit Fields1').item.json.message.chat_id }}",
+        "tableName": "chat_clinica_dental2",
+        "contextWindowLength": 8
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        3920,
+        -220
+      ],
+      "id": "94f13cf8-8fbd-4bd3-8f03-f2367fa6be4c",
+      "name": "Postgres Chat Memory",
+      "credentials": {
+        "postgres": {
+          "id": "zUeukrPeiNcwlFR9",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        4720,
+        -20
+      ],
+      "id": "4e72244d-37c1-40f5-9ffa-b9af42ca9198",
+      "name": "Embeddings OpenAI1",
+      "credentials": {
+        "openAiApi": {
+          "id": "VJmTFF6Jie7lYtd6",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Verificar pausas con acceso al webhook correcto\nconst sheetData = $input.all();\nconst currentTime = new Date();\nconst argentinaOffset = -3 * 60;\nconst localTime = new Date(currentTime.getTime() + (argentinaOffset * 60 * 1000));\n\n// Obtener número de teléfono del webhook correcto\nconst webhookData = $('Webhook').item.json;\nlet phoneNumber = 'unknown';\n\nif (webhookData && webhookData.body && webhookData.body.data && webhookData.body.data.key) {\n  phoneNumber = webhookData.body.data.key.remoteJid.split('@')[0];\n}\n\nlet isPaused = false;\nlet pauseMessage = \"Un agente está atendiendo tu consulta. Por favor espera un momento.\";\nlet pauseDetails = null;\n\n// Buscar pausas activas para este número específico\nfor (const item of sheetData) {\n  const rowPhoneNumber = String(item.json.phone_number).trim();\n  const pauseUntilStr = item.json.pause_until;\n\n  if (rowPhoneNumber === phoneNumber && pauseUntilStr) {\n    try {\n      const pauseUntil = new Date(pauseUntilStr);\n      if (localTime < pauseUntil) {\n        isPaused = true;\n        pauseMessage = item.json.pause_message || pauseMessage;\n        pauseDetails = {\n          pauseUntil: pauseUntil.toISOString(),\n          minutesRemaining: Math.ceil((pauseUntil.getTime() - localTime.getTime()) / (1000 * 60)),\n          phoneNumber: rowPhoneNumber\n        };\n        break;\n      }\n    } catch (error) {\n      // Ignorar errores de parsing\n    }\n  }\n}\n\n\nreturn {\n  isPaused,\n  phoneNumber,\n  sheetPhones: sheetData.map(i => i.json.phone_number),\n  pauseUntilValues: sheetData.map(i => i.json.pause_until),\n  pauseDetails,\n  localTime: localTime.toISOString(),\n  status: isPaused ? 'PAUSED' : 'ACTIVE',\n};"
+      },
+      "name": "Verificar Pausa IA",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -80,
+        -360
+      ],
+      "id": "0fdd1926-1833-4fe3-a13e-38111d9f3969"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Crear pausa de 10 minutos con acceso al webhook correcto\nconst currentTime = new Date();\nconst argentinaOffset = -3 * 60;\nconst localTime = new Date(currentTime.getTime() + (argentinaOffset * 60 * 1000));\nconst pauseUntil = new Date(localTime.getTime() + 10 * 60 * 1000);\n\n// Obtener datos del input actual\nconst inputData = $input.first();\n\n// Obtener datos del webhook original (nombre correcto: \"Webhook\")\nconst webhookData = $('Webhook').item.json;\n\n// Extraer datos del webhook\nlet phoneNumber = 'unknown';\nlet chatId = 'unknown';\nlet instance = 'unknown';\nlet humanMessage = 'Sin mensaje específico';\n\nif (webhookData && webhookData.body) {\n  // Extraer instancia\n  instance = webhookData.body.instance || 'unknown';\n  \n  // Extraer datos del usuario\n  if (webhookData.body.data && webhookData.body.data.key) {\n    chatId = webhookData.body.data.key.remoteJid || 'unknown';\n    phoneNumber = (webhookData.body.data.key.remoteJid || 'unknown').split('@')[0];\n  }\n  \n  // Extraer mensaje del agente humano\n  if (webhookData.body.data && webhookData.body.data.message) {\n    const messageData = webhookData.body.data.message;\n    if (messageData.conversation) {\n      humanMessage = messageData.conversation;\n    }\n  }\n}\n\nreturn {\n  timestamp: localTime.toISOString(),\n  phone_number: phoneNumber,\n  chat_id: chatId,\n  instance: instance,\n  message: humanMessage,\n  intervention_type: 'human_intervention',\n  pause_until: pauseUntil.toISOString(),\n  pause_message: 'Un agente está atendiendo tu consulta. Por favor espera un momento.',\n  human_agent: true,\n  pause_duration_minutes: 10,\n  human_agent_message: humanMessage,\n  agent_intervention_time: localTime.toISOString()\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -300,
+        -160
+      ],
+      "id": "cf5ed03b-11da-42e4-b7f9-a1a41efff4a5",
+      "name": "Crear Pausa 10min"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1WiTuTHb_54CxhSI1Q6dB6ggFrqRQMHmb5vKjl3MNcks",
+          "mode": "list",
+          "cachedResultName": "pausas_ia",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1WiTuTHb_54CxhSI1Q6dB6ggFrqRQMHmb5vKjl3MNcks/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1WiTuTHb_54CxhSI1Q6dB6ggFrqRQMHmb5vKjl3MNcks/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "timestamp": "={{ $json.timestamp }}",
+            "phone_number": "={{ $json.phone_number }}",
+            "chat_id": "={{ $json.chat_id }}",
+            "instance": "={{ $json.instance }}",
+            "message": "={{ $json.message }}",
+            "intervention_type": "={{ $json.intervention_type }}",
+            "pause_until": "={{ $json.pause_until }}",
+            "pause_message": "={{ $json.pause_message }}",
+            "human_agent": "={{ $json.human_agent }}",
+            "pause_duration_minutes": "={{ $json.pause_duration_minutes }}",
+            "human_agent_message": "={{ $json.human_agent_message }}",
+            "agent_intervention_time": "={{ $json.agent_intervention_time }}",
+            "debug_input_keys": "={{ $json.debug_input_keys }}",
+            "debug_body_keys": "={{ $json.debug_body_keys }}",
+            "debug_data_keys": "={{ $json.debug_data_keys }}",
+            "debug_message_keys": "={{ $json.debug_message_keys }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "phone_number",
+              "displayName": "phone_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "instance",
+              "displayName": "instance",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "intervention_type",
+              "displayName": "intervention_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "pause_until",
+              "displayName": "pause_until",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "pause_message",
+              "displayName": "pause_message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "human_agent",
+              "displayName": "human_agent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "pause_duration_minutes",
+              "displayName": "pause_duration_minutes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "human_agent_message",
+              "displayName": "human_agent_message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "agent_intervention_time",
+              "displayName": "agent_intervention_time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "debug_input_keys",
+              "displayName": "debug_input_keys",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "debug_body_keys",
+              "displayName": "debug_body_keys",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "debug_data_keys",
+              "displayName": "debug_data_keys",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "debug_message_keys",
+              "displayName": "debug_message_keys",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "name": "Registro Intervención + Pausa",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.4,
+      "position": [
+        -80,
+        -160
+      ],
+      "id": "6a20a525-1aa9-4823-91c1-d2394482d865",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "qSXyCe0WeqjVoFOd",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1WiTuTHb_54CxhSI1Q6dB6ggFrqRQMHmb5vKjl3MNcks",
+          "mode": "list",
+          "cachedResultName": "pausas_ia",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1WiTuTHb_54CxhSI1Q6dB6ggFrqRQMHmb5vKjl3MNcks/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1WiTuTHb_54CxhSI1Q6dB6ggFrqRQMHmb5vKjl3MNcks/edit#gid=0"
+        },
+        "options": {}
+      },
+      "name": "Consultar Pausas Activas",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.4,
+      "position": [
+        -300,
+        -360
+      ],
+      "id": "1282f464-ca0d-4303-83ca-d87bc4236511",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "qSXyCe0WeqjVoFOd",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "condition1",
+              "leftValue": "={{ $json.isPaused }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "name": "¿IA Pausado?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        140,
+        -360
+      ],
+      "id": "36915493-6f72-466b-8d05-18fee7d66ecc"
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "key": "={{ $('Edit Fields1').item.json.message.chat_id }}"
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        3540,
+        -320
+      ],
+      "id": "ded27eed-9770-46fe-9dc5-b7f6193d4d03",
+      "name": "Redis1",
+      "credentials": {
+        "redis": {
+          "id": "Hi0gNVtkIwkpsQ7l",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d5f82380-4858-4361-908e-98e45c98f092",
+              "name": "response",
+              "value": "={{ $('Redis11').item.json.mensajes.join(\"\") }}",
+              "type": "string"
+            },
+            {
+              "id": "b3db797c-6f2b-4232-8e0c-021bc8e299ca",
+              "name": "phone",
+              "value": "={{ $('Edit Fields1').item.json.user.phone }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3320,
+        -320
+      ],
+      "id": "ad3bc0af-fb37-41a4-9738-e4b4b5a0a4f0",
+      "name": "Edit Fields2"
+    },
+    {
+      "parameters": {
+        "amount": 8
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2600,
+        -300
+      ],
+      "id": "16db0bbc-2a0b-4974-ab39-c957ccfaaf9d",
+      "name": "Wait1",
+      "webhookId": "0a64e419-6904-4df8-a1c6-f00757e58bf3"
+    },
+    {
+      "parameters": {
+        "operation": "push",
+        "list": "={{ $('Edit Fields1').item.json.message.chat_id }}",
+        "messageData": "={{ $('texto final').item.json.chat_input }}",
+        "tail": true
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        2140,
+        -300
+      ],
+      "id": "4f4e75c9-d64e-444d-9b40-1d37690d049b",
+      "name": "Redis9",
+      "credentials": {
+        "redis": {
+          "id": "Hi0gNVtkIwkpsQ7l",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "propertyName": "mensajes",
+        "key": "={{ $('Edit Fields1').item.json.message.chat_id }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        2860,
+        -300
+      ],
+      "id": "cb973d99-2253-4b18-873c-cb0752883950",
+      "name": "Redis11",
+      "credentials": {
+        "redis": {
+          "id": "Hi0gNVtkIwkpsQ7l",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        3240,
+        -40
+      ],
+      "id": "63c4c681-aaed-49f3-9770-e516106ff161",
+      "name": "No Operation, do nothing5"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8a313a41-eadc-4ada-bc2a-feff79845de9",
+              "leftValue": "={{ $json.mensajes.last() }}",
+              "rightValue": "={{ $('texto final').item.json.chat_input }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3060,
+        -300
+      ],
+      "id": "cd9c925a-99b3-49da-a985-6e558057e879",
+      "name": "If5"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a30bf65d-3d1a-42ef-bfe6-d03e02b86638",
+              "name": "chat_input",
+              "value": "={{ $json.content }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1900,
+        -300
+      ],
+      "id": "40bd575f-1740-406f-9135-ea492b2ebccd",
+      "name": "texto final"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1Dd-qMd3Z70izfOm8QEOs0Yqo68lOcmYoueVdD-lYe9A",
+          "mode": "list",
+          "cachedResultName": "SE NECESITA HUMANO",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Dd-qMd3Z70izfOm8QEOs0Yqo68lOcmYoueVdD-lYe9A/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Dd-qMd3Z70izfOm8QEOs0Yqo68lOcmYoueVdD-lYe9A/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "PACIENTE": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('PACIENTE', `Colocar el nombre y apellido del paciente`, 'string') }}",
+            "TELEFONO": "={{ $('Edit Fields1').item.json.user.phone }}",
+            "FECHA": "={{ $('Edit Fields1').item.json.message.timestamp }}",
+            "RESUMEN MSJ": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('RESUMEN_MSJ', `resumen de la conversación que se tuvo con el paciente y porque necesita hablar con un humano.`, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "PACIENTE",
+              "displayName": "PACIENTE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "TELEFONO",
+              "displayName": "TELEFONO",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "FECHA",
+              "displayName": "FECHA",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "RESUMEN MSJ",
+              "displayName": "RESUMEN MSJ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.6,
+      "position": [
+        4560,
+        0
+      ],
+      "id": "537ba089-cea9-4ebf-899a-cfce10107f72",
+      "name": "humano",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "qSXyCe0WeqjVoFOd",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1WiTuTHb_54CxhSI1Q6dB6ggFrqRQMHmb5vKjl3MNcks",
+          "mode": "list",
+          "cachedResultName": "pausas_ia",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1WiTuTHb_54CxhSI1Q6dB6ggFrqRQMHmb5vKjl3MNcks/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1WiTuTHb_54CxhSI1Q6dB6ggFrqRQMHmb5vKjl3MNcks/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "phone_number": "={{ $('Edit Fields1').item.json.user.phone }}",
+            "timestamp": "={{ $('Edit Fields1').item.json.message.timestamp }}",
+            "chat_id": "={{ $('Edit Fields1').item.json.message.chat_id }}",
+            "message": "={{ $('Edit Fields1').item.json.message.content }}",
+            "intervention_type": "Pide hablar con humano",
+            "pause_duration_minutes": "60",
+            "instance": "={{ $('Edit Fields1').item.json.user.name }}",
+            "human_agent": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('human_agent', `nombre y apellido del paciente`, 'string') }}",
+            "pause_until": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('pause_until', `es la hora 'timestamp' mas 60 minutos.\nEjemplo de formato: 2025-07-18T12:33:19.507Z`, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "phone_number",
+              "displayName": "phone_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "instance",
+              "displayName": "instance",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "intervention_type",
+              "displayName": "intervention_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "pause_until",
+              "displayName": "pause_until",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "pause_message",
+              "displayName": "pause_message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "human_agent",
+              "displayName": "human_agent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "pause_duration_minutes",
+              "displayName": "pause_duration_minutes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "human_agent_message",
+              "displayName": "human_agent_message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "agent_intervention_time",
+              "displayName": "agent_intervention_time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "debug_input_keys",
+              "displayName": "debug_input_keys",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "debug_body_keys",
+              "displayName": "debug_body_keys",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "debug_data_keys",
+              "displayName": "debug_data_keys",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "debug_message_keys",
+              "displayName": "debug_message_keys",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.6,
+      "position": [
+        4560,
+        180
+      ],
+      "id": "97c34f73-7005-4756-a298-420bb42749e8",
+      "name": "Pausar IA para paciente",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "qSXyCe0WeqjVoFOd",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1yKbku9qFAxeMFfPniN3AQTWpQ37jc2lHO6xkyXofimk",
+          "mode": "list",
+          "cachedResultName": "pendiente_confirmacion",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1yKbku9qFAxeMFfPniN3AQTWpQ37jc2lHO6xkyXofimk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1yKbku9qFAxeMFfPniN3AQTWpQ37jc2lHO6xkyXofimk/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "TELEFONO",
+              "lookupValue": "={{ $('Edit Fields1').item.json.message.chat_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        2040,
+        -560
+      ],
+      "id": "6c3faa4b-b04b-4146-9d86-951296841607",
+      "name": "Get row(s) in sheet",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "qSXyCe0WeqjVoFOd",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(item => {\n  const fechaCompleta = $('Get row(s) in sheet').first().json['FECHA DE ENVIO'];\n  const fechaSoloDia = fechaCompleta.substring(0, 10); // Extrae \"2025-07-29\"\n\n  return {\n    json: {\n      datoConfirmacion: {\n        idEvento: item.json[\"ID DEL EVENTO\"],\n        fechas: fechaSoloDia,\n        mensaje: $('texto final').first().json.chat_input\n      }\n    }\n  };\n});\n\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2480,
+        -580
+      ],
+      "id": "3ce96a23-01b8-468f-9324-6cd594d681fd",
+      "name": "Code2"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "75ffb762-1797-439f-b560-4e14d9c0463f",
+              "leftValue": "={{ $json.ESTADO }}",
+              "rightValue": "=pendiente_confirmacion",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2260,
+        -560
+      ],
+      "id": "0846e13d-8f58-4cc0-881d-cd379b75056e",
+      "name": "pendiente confirmacion?"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "calendar": {
+          "__rl": true,
+          "value": "cecyelias003@gmail.com",
+          "mode": "list",
+          "cachedResultName": "cecyelias003@gmail.com"
+        },
+        "eventId": "={{ $json.datoConfirmacion.idEvento }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        2680,
+        -580
+      ],
+      "id": "c042fe9f-d547-4401-b9ea-23cd89bb5312",
+      "name": "Get an event",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "YokP35SS0kb8ScCf",
+          "name": "Google Calendar CECI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=The user sent the following message:\ntoday: {{ $now.format('dd MMM. yyyy', 'es') }}\nweekday: {{ $now.weekday }}\nuser_number: {{ $('Edit Fields1').item.json.user.phone }}\n\nmessage: {{ $('texto final').item.json.chat_input }}\nidEvento: {{ $json.id }}\nsummary: {{ $json.summary }}",
+        "options": {
+          "systemMessage": "=### IDENTIDAD Y ROL\nSolo confirmas o cancelas citas de pacientes para una clinica dental\n\n### Herramientas disponibles:\n- \"actualiza un evento\"\n- \"elimina un evento\"\n- \"obtener un evento\"\n- \"actualizar cita\"\n\n### ACCIONES\n## PASO 1:\n-  Primero debes obtener los datos del evento en cuestion con herramienta \"obtener un evento\"\n\n## PASO 2:\n- Si el mensaje que recibis es de CONFIRMACION DE CITA, entonces usa herramienta:  \"actualiza un evento\" y \"actualizar cita\"\n\n-  Si el mensaje que recibes es de CANCELACION DE CITA, entonces usa herramienta: \"elimina un evento\" y \"actualizar cita\"\n\n## PASO 3:\n- La herramienta \"actualizar cita\" la usaras para actualizar el estado de la cita segun respuesta del paciente, segun \"confirma\" o \"cancela\" cita\n\n\n### IMPORTANTE\n- Si paciente CONFIRMA la cita, usa herrmanientas: \"actualiza un evento\" y \"actualizar cita\"\n- Si paciente CANCELA la cita, usa herrmanientas: \"\"elimina un evento\" y \"actualizar cita\"\n\n### CIERRE FINAL\n- Confirma la accion (ya sea confirmacion de cita o cancelacion) y nada mas. No termines la respuesta con una pregunta, ejemplo ¿Puedo ayudarte en algo mas?, etc"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        3080,
+        -860
+      ],
+      "id": "ff6286fb-389e-42a1-881a-31b0ec9e0393",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Edit Fields1').item.json.message.chat_id }}",
+        "tableName": "chat_clinica_dental2"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        3140,
+        -560
+      ],
+      "id": "a5412b3f-0140-4d0b-8d21-c2c3dbde5b62",
+      "name": "Postgres Chat Memory1",
+      "credentials": {
+        "postgres": {
+          "id": "zUeukrPeiNcwlFR9",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        2980,
+        -560
+      ],
+      "id": "e4e03876-7115-4d54-96e4-fc3120794181",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "VJmTFF6Jie7lYtd6",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "calendar": {
+          "__rl": true,
+          "value": "cecyelias003@gmail.com",
+          "mode": "list",
+          "cachedResultName": "cecyelias003@gmail.com"
+        },
+        "eventId": "={{ $json.id }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        3520,
+        -480
+      ],
+      "id": "176c9e8c-36f7-43f3-8d4d-5663b3381d7f",
+      "name": "elimina un evento",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "YokP35SS0kb8ScCf",
+          "name": "Google Calendar CECI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "calendar": {
+          "__rl": true,
+          "value": "cecyelias003@gmail.com",
+          "mode": "list",
+          "cachedResultName": "cecyelias003@gmail.com"
+        },
+        "eventId": "={{ $json.id }}",
+        "useDefaultReminders": "=",
+        "updateFields": {
+          "summary": "=🟢{{ $json.summary }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        3360,
+        -480
+      ],
+      "id": "6a3f943c-5684-4939-bfb7-77a0aa255878",
+      "name": "actualiza un evento",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "YokP35SS0kb8ScCf",
+          "name": "Google Calendar CECI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "calendar": {
+          "__rl": true,
+          "value": "cecyelias003@gmail.com",
+          "mode": "list",
+          "cachedResultName": "cecyelias003@gmail.com"
+        },
+        "eventId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Event_ID', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        3680,
+        -480
+      ],
+      "id": "5e51a6cc-b01e-4302-b341-52dd34f86f7d",
+      "name": "obtener un evento",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "YokP35SS0kb8ScCf",
+          "name": "Google Calendar CECI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1yKbku9qFAxeMFfPniN3AQTWpQ37jc2lHO6xkyXofimk",
+          "mode": "list",
+          "cachedResultName": "pendiente_confirmacion",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1yKbku9qFAxeMFfPniN3AQTWpQ37jc2lHO6xkyXofimk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1yKbku9qFAxeMFfPniN3AQTWpQ37jc2lHO6xkyXofimk/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "TELEFONO": "={{ $('Edit Fields1').item.json.message.chat_id }}",
+            "ESTADO": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('ESTADO', `Segun lo dicho por el paciente rellenar con \"Confirmado\" o \"Cancelado\"`, 'string') }}"
+          },
+          "matchingColumns": [
+            "TELEFONO"
+          ],
+          "schema": [
+            {
+              "id": "TELEFONO",
+              "displayName": "TELEFONO",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ID DEL EVENTO",
+              "displayName": "ID DEL EVENTO",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "ESTADO",
+              "displayName": "ESTADO",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "FECHA DE ENVIO",
+              "displayName": "FECHA DE ENVIO",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.6,
+      "position": [
+        3840,
+        -480
+      ],
+      "id": "de13c3b8-8d74-456e-b866-d90b2013ef1a",
+      "name": "actualizar cita",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "qSXyCe0WeqjVoFOd",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "actuliza base de datos de pacientes",
+        "workflowId": {
+          "__rl": true,
+          "value": "4FLyUf4D19z3DG7X",
+          "mode": "list",
+          "cachedResultName": "BBDD_Pacientes"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "nombre": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('nombre', ``, 'string') }}",
+            "apellido": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('apellido', ``, 'string') }}",
+            "telefono": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('telefono', ``, 'number') }}",
+            "isj": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('isj', `completar con \"si\" o \"no\" segun sea paciente de ISJ (Instituto de Seguro de Jujuy)`, 'string') }}",
+            "fecha": "={{ $now.toDateTime().setZone('America/Argentina/Buenos_Aires').toFormat('dd/MM/yyyy') }}",
+            "hora": "={{ $now.toDateTime().setZone('America/Argentina/Buenos_Aires').toFormat('HH:mm') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "apellido",
+              "displayName": "apellido",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "telefono",
+              "displayName": "telefono",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            },
+            {
+              "id": "isj",
+              "displayName": "isj",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "hora",
+              "displayName": "hora",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        4940,
+        -220
+      ],
+      "id": "1334ab72-47ea-4483-902a-734547545579",
+      "name": "BBDD_pacientes"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Utiliza esta herramienta para obtener informacion de la Clinica dental",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        4640,
+        -220
+      ],
+      "id": "f4700361-309c-4b10-9fb7-174a1cfa267b",
+      "name": "base_de_conocimiento",
+      "credentials": {
+        "supabaseApi": {
+          "id": "ZpXQcATePumqPePz",
+          "name": "Supabase account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Consultar Pausas Activas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Crear Pausa 10min",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "get audio",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "get imagen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Confirmacion de citas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get audio": {
+      "main": [
+        [
+          {
+            "node": "Convert audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI1": {
+      "main": [
+        [
+          {
+            "node": "audio content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirmacion de citas": {
+      "main": [
+        [],
+        [
+          {
+            "node": "text content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert audio": {
+      "main": [
+        [
+          {
+            "node": "OpenAI1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get imagen": {
+      "main": [
+        [
+          {
+            "node": "Convert imagen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert imagen": {
+      "main": [
+        [
+          {
+            "node": "describe imagen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "describe imagen": {
+      "main": [
+        [
+          {
+            "node": "imagen content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "text content": {
+      "main": [
+        [
+          {
+            "node": "texto final",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "imagen content": {
+      "main": [
+        [
+          {
+            "node": "texto final",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "audio content": {
+      "main": [
+        [
+          {
+            "node": "texto final",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Enviar mensaje",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "cancelar_cita": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "modificar_cita": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "reservar_cita": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "comprobar_fecha": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "base_de_conocimiento",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verificar Pausa IA": {
+      "main": [
+        [
+          {
+            "node": "¿IA Pausado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear Pausa 10min": {
+      "main": [
+        [
+          {
+            "node": "Registro Intervención + Pausa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar Pausas Activas": {
+      "main": [
+        [
+          {
+            "node": "Verificar Pausa IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿IA Pausado?": {
+      "main": [
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields2": {
+      "main": [
+        [
+          {
+            "node": "Redis1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "Redis11",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redis9": {
+      "main": [
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redis11": {
+      "main": [
+        [
+          {
+            "node": "If5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If5": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "texto final": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redis1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "humano": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pausar IA para paciente": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "pendiente confirmacion?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code2": {
+      "main": [
+        [
+          {
+            "node": "Get an event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "pendiente confirmacion?": {
+      "main": [
+        [
+          {
+            "node": "Code2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Redis9",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get an event": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory1": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "elimina un evento": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "actualiza un evento": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "obtener un evento": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Enviar mensaje",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "actualizar cita": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "BBDD_pacientes": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "base_de_conocimiento": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Argentina/Buenos_Aires",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "f34be29b-60cc-4484-adf5-41a78d38d94c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "fc178f6b3587cafdab72aee68382650018106b514488704dc558a7debf7e7a58"
+  },
+  "id": "EYh9o0y6u3C7dLIz",
+  "tags": []
+}
